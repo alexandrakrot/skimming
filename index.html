@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skimming Challenge: Second Life</title>
+<style>
+:root{--bg:#fff;--ink:#1c1a1d;--muted:#66606a;--pink:#f4a6dd;--pinkd:#b23a92;--blue:#9fb9ee;--beige:#ece5db;--line:#e4ddd3;--ok:#e3f6ea;--okb:#2fae74;--bad:#fbe1e1;--badb:#c0392b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.015em}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--beige);padding:32px 0 26px}
+h1{font-size:clamp(34px,6vw,56px);font-weight:800}
+.lead{color:var(--muted);max-width:62ch;margin:10px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{background:var(--blue);padding:5px 12px;font-weight:700;font-size:14px;box-shadow:2px 3px 0 rgba(0,0,0,.12)}
+.how{background:var(--pink);padding:14px 18px;margin-top:20px;font-weight:700;box-shadow:3px 4px 0 rgba(0,0,0,.12);transform:rotate(-.5deg);max-width:640px}
+.how ol{margin:6px 0 0;padding-left:22px;font-weight:400}
+.how small{display:block;font-weight:400;font-size:14px;margin-top:6px}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-top:10px;padding-bottom:10px}
+.clock{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.4ch}
+.clock.low{color:var(--badb)}
+.presets{display:flex;gap:6px}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.main{background:var(--ink);color:#fff}
+.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.presets button{min-height:38px;padding:0 12px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
+.presets button[aria-pressed=true]{background:var(--blue)}
+.status{font-weight:700;color:var(--muted);font-size:15px}
+section{padding:28px 0}
+.stage{display:inline-block;background:var(--ink);color:#fff;padding:3px 12px;font-weight:700;font-size:14px;margin-bottom:10px}
+.papers{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+@media(max-width:780px){.papers{grid-template-columns:minmax(0,1fr)}}
+.art{border:2px solid var(--line);border-radius:22px;padding:18px 20px;background:#fff;transition:filter .4s}
+.art .top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.letter{display:grid;place-items:center;width:32px;height:32px;background:var(--pink);font-weight:800;flex:none}
+.hl{font-weight:700;color:var(--muted);font-size:15px}
+.hl.show{color:var(--pinkd);font-size:19px;line-height:1.25}
+.art p{margin:0 0 9px;font-size:16px}.art p:last-child{margin:0}
+.closed .art{filter:blur(8px);user-select:none;pointer-events:none}
+.cover{position:absolute;inset:0;display:none;place-items:center;z-index:2;padding:16px}
+.closed .cover{display:grid}
+.cover div{background:var(--ink);color:#fff;padding:14px 22px;border-radius:999px;font-weight:700;text-align:center;max-width:380px}
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+@media(max-width:780px){.tasks{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--beige);border-radius:22px;padding:18px 20px}
+.panel h3{font-size:20px}
+.panel .hint{color:var(--muted);font-size:14px;margin:4px 0 12px}
+.q{display:grid;gap:4px;margin:0 0 12px}
+.q label{font-weight:700;font-size:15px}
+select{font:16px Helvetica,Arial,sans-serif;min-height:44px;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;background:#fff;color:var(--ink);width:100%}
+select.ok{border-color:var(--okb);background:var(--ok)}select.bad{border-color:var(--badb);background:var(--bad)}
+.fix{font-size:14px;color:var(--badb);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.result{display:none;margin-top:16px;background:var(--blue);padding:14px 18px;font-weight:700;box-shadow:3px 4px 0 rgba(0,0,0,.12);font-size:18px}
+.result.show{display:block}
+.result small{display:block;font-weight:400;font-size:15px;margin-top:4px}
+.talk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:16px}
+.talk div{background:var(--pink);padding:14px 16px;font-weight:700;box-shadow:3px 4px 0 rgba(0,0,0,.12)}
+.talk div:nth-child(even){background:var(--blue);transform:rotate(.6deg)}
+.talk div:nth-child(odd){transform:rotate(-.6deg)}
+footer{background:var(--beige);padding:32px 0 40px;margin-top:20px}
+footer h2{font-size:clamp(24px,4vw,32px)}
+footer p{color:var(--muted);margin:8px 0 16px;max-width:56ch}
+.insta{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px}
+.insta:hover{background:#333}
+.insta svg{width:22px;height:22px}
+@media(prefers-reduced-motion:reduce){.art{transition:none}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <h1>Second Life</h1>
+  <p class="lead">Why are more and more people buying and selling used clothes? Four short texts, four different views. Can you get the main idea in 2 minutes?</p>
+  <div class="meta"><span class="chip">Level B1</span><span class="chip">Skill: skimming</span><span class="chip">Time: 15 min</span></div>
+  <div class="how">How it works
+    <ol>
+      <li>Press <b>Start</b>. You have 2 minutes.</li>
+      <li>Don’t read every word: read the first and last lines of each text.</li>
+      <li>When time is up, the texts disappear. Answer from memory.</li>
+      <li>Check your answers, then read again in detail.</li>
+    </ol>
+    <small>Нажми Start → 2 минуты читаешь только первые и последние строки → тексты исчезают → отвечаешь по памяти → проверяешь.</small>
+  </div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <span class="clock" id="clock">2:00</span>
+  <div class="presets" id="presets" aria-label="Time limit">
+    <button data-s="90">1:30</button><button data-s="120" aria-pressed="true">2:00</button><button data-s="180">3:00</button>
+  </div>
+  <button class="main" id="go">Start</button>
+  <span class="status" id="status">Texts are closed</span>
+</div></div>
+
+<main class="wrap">
+<section>
+  <span class="stage">Step 1 · Skim</span>
+  <h2>The texts</h2>
+  <div class="papers closed" id="papers">
+    <div class="cover"><div id="coverText">Press “Start” to open the texts</div></div>
+
+    <article class="art">
+      <div class="top"><span class="letter">A</span><span class="hl" data-h="Turning old clothes into pocket money">Headline ?</span></div>
+      <p>Maya is 21 and studies at university. Two years ago, she took a photo of a jacket she never wore and put it on a resale app. It sold in one day.</p>
+      <p>Now she sells around ten items a month. “It pays for my coffee and my phone bill,” she says. Her advice is simple: take photos in daylight, show any small marks, and always write the real size, not the size on the label.</p>
+      <p>“Buyers come back if you’re honest,” she explains. “If you hide a hole in a sweater, you’ll get a bad review, and nobody wants to buy from you after that.”</p>
+    </article>
+
+    <article class="art">
+      <div class="top"><span class="letter">B</span><span class="hl" data-h="Saturday queues at the charity shop">Headline ?</span></div>
+      <p>Linda has volunteered at the same charity shop for twelve years. For a long time, most of her customers were retired people looking for a cheap coat or a set of plates.</p>
+      <p>“Then, about five years ago, everything changed,” she says. Now there is often a queue outside before the shop opens on Saturday morning, and most of the people in it are teenagers and students. They go straight to the clothes and check every rail.</p>
+      <p>“Some of them know more about old brands than I do,” Linda laughs. “And the money goes to a good cause, so everyone’s happy.”</p>
+    </article>
+
+    <article class="art">
+      <div class="top"><span class="letter">C</span><span class="hl" data-h="Second-hand isn’t a free pass">Headline ?</span></div>
+      <p>Making new clothes uses a lot of resources. A single pair of jeans needs thousands of litres of water, and many cheap clothes end up in the rubbish after just a few months.</p>
+      <p>Buying second-hand helps, because it gives clothes a longer life. However, environmental experts warn about a new problem. Some shoppers buy huge bags of used clothes simply because they are cheap, wear them once, and then sell or throw them away.</p>
+      <p>“A used T-shirt is better than a new one,” one researcher says, “but the best T-shirt is the one you already have. Buying less is still more important than buying used.”</p>
+    </article>
+
+    <article class="art">
+      <div class="top"><span class="letter">D</span><span class="hl" data-h="Why your mum’s jeans are back">Headline ?</span></div>
+      <p>Low-rise jeans, tiny shoulder bags, butterfly clips: if you think you’ve seen these before, you probably have. Fashion historians say that trends often return after about twenty years.</p>
+      <p>The reason is simple. Teenagers today are too young to remember a style the first time, so it looks fresh and new to them. Their parents, on the other hand, can’t believe that the clothes they wore at school are cool again.</p>
+      <p>For many young people, the best place to find these “new” trends isn’t a shop at all. It’s the back of their mother’s wardrobe.</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <span class="stage">Step 2 · Answer from memory</span>
+  <h2>The tasks</h2>
+  <div class="tasks">
+    <div class="panel">
+      <h3>Task 1 · Match the headlines</h3>
+      <p class="hint">Choose a headline for each text. There are two extra headlines you don’t need.</p>
+      <div id="t1"></div>
+    </div>
+    <div class="panel">
+      <h3>Task 2 · Which text…</h3>
+      <p class="hint">Choose A, B, C or D. You can use a letter more than once.</p>
+      <div id="t2"></div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="main" id="check" disabled>Check answers</button>
+    <button class="ghost" id="again">Try again</button>
+    <button class="ghost" id="read">Read the texts in detail</button>
+  </div>
+  <div class="result" id="result" role="status"></div>
+</section>
+
+<section>
+  <span class="stage">Step 3 · Talk</span>
+  <h2>Let’s discuss</h2>
+  <div class="talk">
+    <div>Have you ever bought or sold second-hand clothes? What was it?</div>
+    <div>Which text do you agree with most? Why?</div>
+    <div>Is there a piece of clothing from your parents’ youth you would wear today?</div>
+    <div>“Buying less is more important than buying used.” Do you agree?</div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <h2>Liked this challenge?</h2>
+  <p>I post more reading tricks and English tasks on Instagram. Come and say hi! 💌</p>
+  <a class="insta" href="https://www.instagram.com/alexandra.krot/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+    @alexandra.krot
+  </a>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const HEADS=["How to start your own fashion brand online","Saturday queues at the charity shop","Why your mum’s jeans are back","Second-hand isn’t a free pass","Why charity shops are closing down","Turning old clothes into pocket money"];
+const KEY1={A:5,B:1,C:3,D:2};
+const Q2=[["gives practical tips?","A"],["says the shop’s customers have changed?","B"],["warns that cheap used clothes can still be a problem?","C"],["explains why old styles look new to young people?","D"],["mentions that the money helps other people?","B"]];
+let secs=120,left=120,t=null,state="idle",t0=0,usedSec=0;
+const fmt=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function build(){
+  $("t1").innerHTML=Object.keys(KEY1).map(p=>`<div class="q"><label for="h${p}">Text ${p}</label><select id="h${p}"><option value="">Choose a headline…</option>${HEADS.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join("")}</select></div>`).join("");
+  $("t2").innerHTML=Q2.map((q,i)=>`<div class="q"><label for="w${i}">${i+1}. Which text ${esc(q[0])}</label><select id="w${i}"><option value="">Choose…</option>${["A","B","C","D"].map(l=>`<option>${l}</option>`).join("")}</select></div>`).join("");
+}
+function setClosed(on,msg){$("papers").classList.toggle("closed",on);if(msg)$("coverText").textContent=msg}
+function draw(){$("clock").textContent=fmt(Math.max(0,left));$("clock").classList.toggle("low",left<=15&&state==="skim")}
+function showHeads(on){document.querySelectorAll(".hl").forEach(h=>{h.classList.toggle("show",on);h.textContent=on?h.dataset.h:"Headline ?"})}
+
+function reset(){
+  clearInterval(t);t=null;state="idle";left=secs;draw();build();showHeads(false);
+  setClosed(true,"Press “Start” to open the texts");
+  $("go").disabled=false;$("go").textContent="Start";$("check").disabled=true;
+  $("presets").querySelectorAll("button").forEach(b=>b.disabled=false);
+  $("result").className="result";$("status").textContent="Texts are closed";
+}
+function start(){
+  if(state==="skim"){stop();return}
+  reset();state="skim";t0=Date.now();setClosed(false);
+  $("go").textContent="I’m ready";$("status").textContent="Skim! First and last lines only";
+  $("presets").querySelectorAll("button").forEach(b=>b.disabled=true);
+  t=setInterval(()=>{left--;draw();if(left<=0)stop()},1000);
+}
+function stop(){
+  clearInterval(t);t=null;usedSec=Math.min(secs,Math.round((Date.now()-t0)/1000));
+  state="answer";setClosed(true,"Time’s up! Answer the tasks from memory 🧠");
+  $("go").disabled=true;$("go").textContent="Start";$("check").disabled=false;
+  $("status").textContent=`You skimmed for ${fmt(usedSec)}. Now answer below ↓`;
+  $("t1").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function check(){
+  if(state!=="answer")return;state="checked";
+  let right=0;const total=Object.keys(KEY1).length+Q2.length;
+  document.querySelectorAll(".fix").forEach(e=>e.remove());
+  Object.entries(KEY1).forEach(([p,k])=>{const s=$("h"+p),ok=s.value!==""&&+s.value===k;s.classList.add(ok?"ok":"bad");s.disabled=true;if(ok)right++;else s.insertAdjacentHTML("afterend",`<span class="fix">→ ${esc(HEADS[k])}</span>`)});
+  Q2.forEach((q,i)=>{const s=$("w"+i),ok=s.value===q[1];s.classList.add(ok?"ok":"bad");s.disabled=true;if(ok)right++;else s.insertAdjacentHTML("afterend",`<span class="fix">→ ${q[1]}</span>`)});
+  $("check").disabled=true;showHeads(true);setClosed(false);
+  const msg=right===total?"Perfect skimming! 🔥":right>=total-2?"Great job! Look at the red ones.":right>=5?"Good start! Next time, focus on the first line of each text.":"Try again: read only the first and last lines, and don’t stop on new words.";
+  $("result").innerHTML=`${right} / ${total} correct · skimmed in ${fmt(usedSec)}<small>${msg}</small>`;
+  $("result").classList.add("show");$("status").textContent=`${right} / ${total} correct`;
+}
+$("go").onclick=start;$("check").onclick=check;$("again").onclick=()=>{reset();window.scrollTo({top:0,behavior:"smooth"})};
+$("read").onclick=()=>{if(state==="skim"||state==="answer")return;setClosed(false);$("papers").scrollIntoView({behavior:"smooth"})};
+$("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||state==="skim")return;$("presets").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));secs=+b.dataset.s;reset()});
+reset();
+}
+</script>
+</body>
+</html>
